@@ -12,8 +12,12 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
       - run: npm install --legacy-peer-deps --ignore-scripts --no-package-lock
-      - run: node_modules/.bin/vitest run src/tests/PromotionSchema.test.js
+      - name: Run the full admin suite with offline Supabase settings
+        env:
+          VITE_SUPABASE_URL: http://127.0.0.1:31099
+          VITE_SUPABASE_KEY: offline
+        run: node_modules/.bin/vitest run --pool=threads --minWorkers=1 --maxWorkers=2
       - run: node_modules/.bin/eslint src/pages/promotions/HandlePromotions.jsx src/pages/promotions/promotionSchema.js
       - run: npm run build

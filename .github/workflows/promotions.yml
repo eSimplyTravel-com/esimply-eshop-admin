@@ -1,0 +1,19 @@
+name: Promotions
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  admin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --legacy-peer-deps --ignore-scripts --no-package-lock
+      - run: node_modules/.bin/vitest run src/tests/PromotionSchema.test.js
+      - run: node_modules/.bin/eslint src/pages/promotions/HandlePromotions.jsx src/pages/promotions/promotionSchema.js
+      - run: npm run build

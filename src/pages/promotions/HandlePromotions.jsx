@@ -65,6 +65,15 @@ const schema = yup.object().shape({
     .required()
     .nullable()
     .min(1, "Value must be at least 1")
+    .test(
+      "free-plan-policy",
+      "Create 100% discounts with the partner code procedure so verification and a redemption cap are applied.",
+      function (value) {
+        const rule = this.parent.rule_id;
+        const action = rule?.promotion_rule_action_id ?? rule?.promotion_rule_action?.id;
+        return Number(action) !== 2 || value < 100;
+      }
+    )
     .when("rule_id", {
       is: (value) =>
         value?.promotion_rule_action?.name
